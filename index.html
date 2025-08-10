@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Clothing Size Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .results {
+      margin-top: 20px;
+      padding: 10px;
+      background: #f1f1f1;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Clothing Size Converter</h1>
+  <div class="container">
+    <label>Gender:</label>
+    <select id="gender">
+      <option value="men">Men</option>
+      <option value="women">Women</option>
+    </select>
+
+    <label>Unit:</label>
+    <select id="unit">
+      <option value="cm">Centimeters</option>
+      <option value="in">Inches</option>
+    </select>
+
+    <label>Chest:</label>
+    <input type="number" id="chest" placeholder="Enter chest measurement">
+
+    <label>Waist:</label>
+    <input type="number" id="waist" placeholder="Enter waist measurement">
+
+    <label>Hips:</label>
+    <input type="number" id="hips" placeholder="Enter hips measurement">
+
+    <button onclick="convertSizes()">Convert Sizes</button>
+
+    <div id="results" class="results"></div>
+  </div>
+
+  <script>
+    const sizeCharts = {
+      men: {
+        hm: [
+          { size: "S", chest: [88, 96], waist: [76, 84] },
+          { size: "M", chest: [96, 104], waist: [84, 92] },
+          { size: "L", chest: [104, 112], waist: [92, 100] },
+          { size: "XL", chest: [112, 120], waist: [100, 108] }
+        ],
+        zara: [
+          { size: "S", chest: [90, 96], waist: [78, 84] },
+          { size: "M", chest: [96, 102], waist: [84, 90] },
+          { size: "L", chest: [102, 108], waist: [90, 96] },
+          { size: "XL", chest: [108, 114], waist: [96, 102] }
+        ]
+      },
+      women: {
+        hm: [
+          { size: "S", chest: [80, 88], waist: [64, 72], hips: [88, 96] },
+          { size: "M", chest: [88, 96], waist: [72, 80], hips: [96, 104] },
+          { size: "L", chest: [96, 104], waist: [80, 88], hips: [104, 112] },
+          { size: "XL", chest: [104, 112], waist: [88, 96], hips: [112, 120] }
+        ],
+        zara: [
+          { size: "S", chest: [82, 88], waist: [66, 72], hips: [90, 96] },
+          { size: "M", chest: [88, 94], waist: [72, 78], hips: [96, 102] },
+          { size: "L", chest: [94, 100], waist: [78, 84], hips: [102, 108] },
+          { size: "XL", chest: [100, 106], waist: [84, 90], hips: [108, 114] }
+        ]
+      }
+    };
+
+    function convertToCm(value, unit) {
+      return unit === "in" ? value * 2.54 : value;
+    }
+
+    function findSize(chart, chest, waist, hips) {
+      return chart.find(item => {
+        const chestMatch = chest >= item.chest[0] && chest <= item.chest[1];
+        const waistMatch = waist >= item.waist[0] && waist <= item.waist[1];
+        const hipsMatch = !item.hips || (hips >= item.hips[0] && hips <= item.hips[1]);
+        return chestMatch && waistMatch && hipsMatch;
+      })?.size || "Not Found";
+    }
+
+    function convertSizes() {
+      const gender = document.getElementById("gender").value;
+      const unit = document.getElementById("unit").value;
+      let chest = parseFloat(document.getElementById("chest").value);
+      let waist = parseFloat(document.getElementById("waist").value);
+      let hips = parseFloat(document.getElementById("hips").value);
+
+      if (isNaN(chest) || isNaN(waist) || (gender === "women" && isNaN(hips))) {
+        document.getElementById("results").innerHTML = "Please fill all required measurements.";
+        return;
+      }
+
+      // Convert to cm if needed
+      chest = convertToCm(chest, unit);
+      waist = convertToCm(waist, unit);
+      hips = convertToCm(hips, unit);
+
+      const hmSize = findSize(sizeCharts[gender].hm, chest, waist, hips);
+      const zaraSize = findSize(sizeCharts[gender].zara, chest, waist, hips);
+
+      document.getElementById("results").innerHTML = `
+        <strong>Results:</strong><br>
+        H&M: ${hmSize}<br>
+        Zara: ${zaraSize}
+      `;
+    }
+  </script>
+</body>
+</html>
